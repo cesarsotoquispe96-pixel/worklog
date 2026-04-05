@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkLog — Control de Horas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="noise"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⏱</span>
+        <span class="logo-text">WorkLog</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab active" data-tab="registro">Registro</button>
+        <button class="tab" data-tab="historial">Historial</button>
+      </nav>
+      <button class="btn-export" id="btnExport">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Exportar Excel</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TAB REGISTRO -->
+  <main id="tab-registro" class="tab-content active">
+
+    <!-- RELOJ -->
+    <section class="hero">
+      <div class="hero-date" id="heroDate"></div>
+      <div class="hero-time" id="heroTime"></div>
+    </section>
+
+    <div class="container">
+
+      <!-- ESTADO -->
+      <div class="status-card" id="statusCard">
+        <div class="status-badge" id="statusBadge">Sin registro hoy</div>
+        <div class="status-summary" id="statusSummary">Registra tu ingreso para empezar</div>
+      </div>
+
+      <!-- FORMULARIO -->
+      <div class="card" id="formCard">
+        <h2 class="card-title">Nuevo Registro</h2>
+
+        <!-- ── INGRESO ── -->
+        <div class="section-block">
+          <div class="section-block-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Hora de Ingreso
+          </div>
+          <div class="field-group">
+            <div class="time-row">
+              <input type="date" id="entryDate" class="input-field" />
+              <input type="time" id="entryTime" class="input-field" />
+            </div>
+          </div>
+
+          <!-- Foto ingreso -->
+          <div class="field-group">
+            <label class="field-label">Foto de Ingreso <span class="optional">(opcional)</span></label>
+            <div class="photo-slot-single" id="slot_entry" onclick="triggerUpload('entry')">
+              <img id="preview_entry" class="photo-preview hidden" />
+              <div class="photo-placeholder" id="placeholder_entry">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Toca para subir foto de ingreso</span>
+              </div>
+            </div>
+            <input type="file" id="fileInput_entry" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto('entry', event)" />
+          </div>
+        </div>
+
+        <!-- ── SALIDA ── -->
+        <div class="section-block">
+          <div class="section-block-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Hora de Salida
+          </div>
+          <div class="field-group">
+            <div class="time-row">
+              <input type="date" id="exitDate" class="input-field" />
+              <input type="time" id="exitTime" class="input-field" />
+            </div>
+          </div>
+
+          <!-- Foto salida -->
+          <div class="field-group">
+            <label class="field-label">Foto de Salida <span class="optional">(opcional)</span></label>
+            <div class="photo-slot-single" id="slot_exit" onclick="triggerUpload('exit')">
+              <img id="preview_exit" class="photo-preview hidden" />
+              <div class="photo-placeholder" id="placeholder_exit">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span>Toca para subir foto de salida</span>
+              </div>
+            </div>
+            <input type="file" id="fileInput_exit" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto('exit', event)" />
+          </div>
+        </div>
+
+        <!-- ── BREAK ── -->
+        <div class="section-block">
+          <div class="section-block-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            Break
+          </div>
+          <div class="field-group">
+            <label class="field-label">¿Tomaste break?</label>
+            <div class="toggle-row">
+              <button class="toggle-btn active" id="breakYes" onclick="setBreak(true)">✓ Sí, tomé break</button>
+              <button class="toggle-btn" id="breakNo" onclick="setBreak(false)">✗ No tomé break</button>
+            </div>
+          </div>
+
+          <div id="breakSection">
+            <div class="field-group">
+              <label class="field-label">Horario de Break</label>
+              <div class="time-row">
+                <input type="time" id="breakStart" class="input-field" />
+                <span class="time-sep">→</span>
+                <input type="time" id="breakEnd" class="input-field" />
+              </div>
+            </div>
+          </div>
+
+          <div id="noBreakSection" class="hidden">
+            <div class="field-group">
+              <label class="field-label">¿Por qué no tomaste break? <span class="required">*</span></label>
+              <textarea id="noBreakReason" class="input-field textarea" placeholder="Ej: Mucho trabajo, no hubo personal de reemplazo, urgencia con cliente..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CÁLCULO ── -->
+        <div class="calc-card" id="calcCard">
+          <div class="calc-row">
+            <span>Horas trabajadas (efectivas)</span>
+            <span class="calc-val" id="calcTotal">— h</span>
+          </div>
+          <div class="calc-row">
+            <span>Horas base requeridas</span>
+            <span class="calc-val neutral">8h</span>
+          </div>
+          <div class="calc-row highlight">
+            <span>Horas extras</span>
+            <span class="calc-val" id="calcExtra">— h</span>
+          </div>
+        </div>
+
+        <!-- ── HORAS EXTRAS (aparece solo si hay extras) ── -->
+        <div id="overtimeSection" class="hidden">
+          <div class="section-block" style="border-color: rgba(255,179,71,0.3);">
+            <div class="section-block-title" style="color: var(--warning);">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Evidencia de Horas Extras
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">¿Por qué hiciste horas extras? <span class="required">*</span></label>
+              <textarea id="overtimeReason" class="input-field textarea" placeholder="Ej: Pedido de último momento, falta de personal, cierre de caja pendiente..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Fotos de evidencia <span class="optional">(hasta 2 fotos)</span></label>
+              <div class="photos-row">
+                <!-- Evidencia 1 -->
+                <div class="photo-slot" id="slot_ev1" onclick="triggerUpload('ev1')">
+                  <img id="preview_ev1" class="photo-preview hidden" />
+                  <div class="photo-placeholder" id="placeholder_ev1">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Foto 1</span>
+                  </div>
+                </div>
+                <!-- Evidencia 2 -->
+                <div class="photo-slot" id="slot_ev2" onclick="triggerUpload('ev2')">
+                  <img id="preview_ev2" class="photo-preview hidden" />
+                  <div class="photo-placeholder" id="placeholder_ev2">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Foto 2</span>
+                  </div>
+                </div>
+              </div>
+              <input type="file" id="fileInput_ev1" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto('ev1', event)" />
+              <input type="file" id="fileInput_ev2" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto('ev2', event)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="actions">
+          <button class="btn-primary" id="btnSave" onclick="saveRecord()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Guardar Registro
+          </button>
+          <button class="btn-secondary" onclick="resetForm()">Limpiar</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- TAB HISTORIAL -->
+  <main id="tab-historial" class="tab-content hidden">
+    <div class="container">
+      <div class="history-header">
+        <h2 class="section-title">Historial</h2>
+        <div class="filter-row">
+          <input type="month" id="filterMonth" class="input-field small" />
+          <button class="btn-secondary small" onclick="filterHistory()">Filtrar</button>
+          <button class="btn-secondary small" onclick="loadHistory()">Todo</button>
+        </div>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </main>
+
+  <!-- MODAL EDITAR -->
+  <div id="editModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Editar Registro</h3>
+        <button onclick="closeEdit()" class="modal-close">✕</button>
+      </div>
+      <div id="editFormContent"></div>
+      <div class="actions" style="margin-top:20px;">
+        <button class="btn-primary" onclick="saveEdit()">Guardar Cambios</button>
+        <button class="btn-secondary" onclick="closeEdit()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
